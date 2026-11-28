@@ -1576,7 +1576,7 @@
 
                 <!-- MULTI-IMAGE UPLOAD -->
                 <div class="full-width">
-                    <label>Product Images (up to 5) *</label>
+                    <label>Product Images (up to 5) <span class="optional">(optional)</span></label>
                     <div class="multi-image-upload">
                         <div class="image-upload-area" id="imageUploadArea">
                             <i class="fas fa-cloud-upload-alt"></i>
@@ -3427,7 +3427,7 @@
                 }
             }
 
-            if (uploadedImages.length === 0) {showToast('Please upload at least one product image.', 'error'); return;}
+            
 
             if (slug && !isSlugUnique(slug, editingProductId)) {
                 showToast('Slug already in use by another product. Try a different one.', 'error');
