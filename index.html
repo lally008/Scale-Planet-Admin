@@ -1539,23 +1539,17 @@
                 </div>
 
                 <div>
-                    <label for="productPrice">Price (PKR) <span class="optional"
-                            id="priceRequiredLabel">(required)</span></label>
-                    <input type="number" id="productPrice" placeholder="e.g. 9999" min="0" step="0.01">
-                    <p class="helper-text" id="priceHelper">"Ask for Price" select karne par ye field optional ho jayegi
-                    </p>
+                <label for="productPrice">Selling / Discounted Price (PKR) <span class="optional" id="priceRequiredLabel">(required)</span></label>
+                <input type="number" id="productPrice" placeholder="e.g. 9999" min="0" step="0.01">
+                <p class="helper-text" id="priceHelper">Ye wo final price hai jo customer pay karega</p>
                 </div>
 
-                <div>
-                    <label for="productOriginalPrice">Original Price (PKR) <span
-                            class="optional">(optional)</span></label>
-                    <input type="number" id="productOriginalPrice" placeholder="e.g. 12000" min="0" step="0.01">
-                </div>
-
-                <div>
-                    <label for="productDiscount">Discount (%) <span class="optional">(optional)</span></label>
-                    <input type="number" id="productDiscount" placeholder="e.g. 17" min="0" max="100">
-                </div>
+               <div>
+                <label for="productOriginalPrice">Original Price (PKR) <span class="optional">(optional — struck-through shown)</span></label>
+                <input type="number" id="productOriginalPrice" placeholder="e.g. 12000" min="0" step="0.01">
+                <p class="helper-text">Agar discount nahi dena, to ye khali chhor dein — sirf selling price show hogi</p>
+               </div>
+               
 
                 <div>
                     <label for="productBadge">Badge Text <span class="optional">(optional)</span></label>
@@ -2044,7 +2038,6 @@
         const productStock = document.getElementById('productStock');
         const productPrice = document.getElementById('productPrice');
         const productOriginalPrice = document.getElementById('productOriginalPrice');
-        const productDiscount = document.getElementById('productDiscount');
         const productDesc = document.getElementById('productDesc');
         const productName = document.getElementById('productName');
         const productModelNumber = document.getElementById('productModelNumber');
@@ -2233,20 +2226,19 @@
 
         productDesc.addEventListener('input', updateDescriptionPreview);
 
-        // ===== STOCK STATUS → PRICE FIELD TOGGLE =====
-        function updatePriceFieldState() {
-            if (productStock.value === 'ask-price') {
-                productPrice.removeAttribute('required');
-                productPrice.classList.add('disabled-input');
-                if (priceRequiredLabel) priceRequiredLabel.textContent = '(optional - can be left empty)';
-                if (priceHelper) priceHelper.textContent = 'Aap price khali chhor sakte hain — website par "Ask for Price" show hoga';
-            } else {
-                productPrice.setAttribute('required', 'required');
-                productPrice.classList.remove('disabled-input');
-                if (priceRequiredLabel) priceRequiredLabel.textContent = '(required)';
-                if (priceHelper) priceHelper.textContent = '"In Stock" ya "Out of Stock" ke liye price zaroori hai';
-            }
-        }
+       function updatePriceFieldState() {
+    if (productStock.value === 'ask-price') {
+        productPrice.removeAttribute('required');
+        productPrice.classList.add('disabled-input');
+        if (priceRequiredLabel) priceRequiredLabel.textContent = '(optional - can be left empty)';
+        if (priceHelper) priceHelper.textContent = 'Aap price khali chhor sakte hain — website par "Ask for Price" show hoga';
+    } else {
+        productPrice.setAttribute('required', 'required');
+        productPrice.classList.remove('disabled-input');
+        if (priceRequiredLabel) priceRequiredLabel.textContent = '(required)';
+        if (priceHelper) priceHelper.textContent = 'Ye final selling price hai — original price se choti honi chahiye (agar discount dena hai)';
+    }
+}
 
         productStock.addEventListener('change', updatePriceFieldState);
         updatePriceFieldState();
