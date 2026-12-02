@@ -21,11 +21,7 @@
     <meta http-equiv="Accept-CH" content="DPR, Width, Viewport-Width">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
             --primary: #3e4095;
@@ -33,7 +29,6 @@
             --primary-light: #eeeffa;
             --primary-mid: #4a4dae;
             --accent-gold: #ffd633;
-
             --light-gray: #f5f5f5;
             --white: #ffffff;
             --text-dark: #1a1d3f;
@@ -47,1297 +42,216 @@
             --radius: 10px;
         }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #f4f5fb;
-            color: var(--text-dark);
-            line-height: 1.6;
-        }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f5fb; color: var(--text-dark); line-height: 1.6; }
+        button, input, select, textarea { font-family: inherit; }
+        img { -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; pointer-events: none; }
+
+        .login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); padding: 20px; }
+        .login-box { background: var(--white); padding: 40px 35px; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2); max-width: 400px; width: 100%; }
+        .login-box .logo { text-align: center; margin-bottom: 30px; }
+        .login-box .logo img { height: 50px; max-width: 180px; object-fit: contain; margin-bottom: 10px; display: inline-block; }
+        .login-box .logo h2 { font-family: 'Orbitron', sans-serif; font-size: 22px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+        .login-box .logo p { font-size: 13px; color: var(--text-light); }
+        .login-box label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+        .login-box input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border-color); border-radius: var(--radius); font-size: 14px; margin-bottom: 16px; outline: none; transition: var(--transition); }
+        .login-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(62, 64, 149, 0.1); }
+        .login-btn { width: 100%; padding: 12px; background: var(--primary); color: var(--white); border: none; border-radius: var(--radius); font-size: 16px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+        .login-btn:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(62, 64, 149, 0.4); }
+        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .login-error { color: var(--danger-red); font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+
+        .admin-container { display: none; max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .admin-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        .admin-header .brand { display: flex; align-items: center; gap: 12px; }
+        .admin-header .brand img { height: 36px; max-width: 150px; object-fit: contain; }
+        .admin-header .brand h1 { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 800; color: var(--primary); }
+        .admin-header .brand h1 span { font-family: 'Inter', sans-serif; font-weight: 400; color: var(--text-light); font-size: 14px; }
+        .admin-actions { display: flex; align-items: center; gap: 16px; }
+        .admin-name { font-size: 13px; font-weight: 600; }
+        .logout-btn { padding: 8px 20px; background: var(--danger-red); color: var(--white); border: none; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 12px; transition: var(--transition); }
+        .logout-btn:hover { background: #c0392b; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--white); padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; }
+        .stat-card .number { font-size: 32px; font-weight: 800; color: var(--primary); display: block; }
+        .stat-card .label { font-size: 13px; color: var(--text-light); }
+
+        .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .admin-tab { padding: 10px 24px; background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 13px; transition: var(--transition); color: var(--text-dark); }
+        .admin-tab:hover { border-color: var(--primary); color: var(--primary); }
+        .admin-tab.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        .admin-tab i { margin-right: 6px; }
+        .tab-content { display: none; background: var(--white); padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); }
+        .tab-content.active { display: block; animation: fadeInUp 0.3s ease forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .admin-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+        .admin-form .full-width { grid-column: 1 / -1; }
+        .admin-form label { font-size: 13px; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 4px; }
+        .admin-form label .optional { font-weight: 400; color: var(--text-light); font-size: 11px; margin-left: 4px; }
+        .admin-form input, .admin-form select, .admin-form textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border-color); border-radius: var(--radius); font-size: 13px; transition: var(--transition); outline: none; }
+        .admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(62, 64, 149, 0.1); }
+        .admin-form input:disabled, .admin-form input.disabled-input { background: var(--light-gray); color: var(--text-light); cursor: not-allowed; }
+        .admin-form textarea { resize: vertical; font-family: 'Courier New', monospace; }
+        .admin-form .helper-text { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+        #productSlug { font-family: 'Courier New', monospace; font-size: 12px; background: var(--light-gray); color: var(--primary); font-weight: 600; }
+        .slug-preview-text { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+        .slug-preview-text code { background: var(--primary-light); padding: 1px 6px; border-radius: 4px; color: var(--primary); font-weight: 600; }
+
+        .markdown-help { background: var(--primary-light); border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: var(--radius); font-size: 12px; color: var(--text-dark); margin-top: 8px; line-height: 1.8; }
+        .markdown-help>strong:first-child { color: var(--primary); display: block; margin-bottom: 4px; font-size: 12px; }
+        .markdown-help strong, .markdown-help b { font-weight: 700; }
+        .markdown-help em { font-style: italic; }
+        .markdown-help u { text-decoration: underline; }
+        .markdown-help s { text-decoration: line-through; }
+        .markdown-help code { background: var(--white); padding: 2px 8px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 11px; color: var(--primary-dark); border: 1px solid rgba(62, 64, 149, 0.15); }
+        .preview-box { background: #fafafa; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 16px; margin-top: 8px; min-height: 60px; font-size: 14px; line-height: 1.8; color: var(--text-dark); word-wrap: break-word; }
+        .preview-box:empty::before { content: 'Preview will appear here as you type...'; color: var(--text-light); font-style: italic; }
+        .preview-box strong { font-weight: 700; color: var(--text-dark); }
+        .preview-box em { font-style: italic; }
+        .preview-box u { text-decoration: underline; }
+        .preview-box s { text-decoration: line-through; opacity: 0.7; }
+        .preview-box a { color: var(--primary); text-decoration: underline; }
+
+        .multi-image-upload { display: flex; flex-direction: column; gap: 12px; }
+        .image-upload-area { border: 2px dashed var(--border-color); padding: 25px 20px; text-align: center; border-radius: var(--radius); cursor: pointer; transition: var(--transition); background: var(--light-gray); }
+        .image-upload-area:hover { border-color: var(--primary); background: var(--primary-light); }
+        .image-upload-area.uploading { pointer-events: none; opacity: 0.7; }
+        .image-upload-area i { font-size: 32px; color: var(--primary); display: block; margin-bottom: 8px; }
+        .image-upload-area p { font-size: 13px; color: var(--text-light); }
+        .image-upload-area small { display: block; margin-top: 5px; color: var(--text-light); font-size: 11px; }
+        .image-counter { font-size: 12px; font-weight: 600; color: var(--primary); background: var(--primary-light); padding: 6px 14px; border-radius: 20px; display: inline-block; margin-bottom: 8px; }
+        .image-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 12px; }
+        .image-preview-item { position: relative; border: 1px solid var(--border-color); border-radius: var(--radius); overflow: hidden; background: #fafafa; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+        .image-preview-item.main-image { border: 3px solid var(--success-green); box-shadow: 0 0 0 3px rgba(24, 169, 87, 0.15); }
+        .image-preview-item img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+        .image-preview-item .img-actions { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; }
+        .image-preview-item .img-actions button { width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+        .img-remove-btn { background: var(--danger-red); color: white; }
+        .img-remove-btn:hover { background: #c0392b; }
+        .img-main-btn { background: var(--primary); color: white; }
+        .img-main-btn:hover { background: var(--primary-dark); }
+        .image-preview-item .main-label { position: absolute; bottom: 0; left: 0; right: 0; background: var(--success-green); color: white; font-size: 9px; font-weight: 700; text-align: center; padding: 2px 0; letter-spacing: 0.5px; }
+        .upload-status { font-size: 12px; color: var(--text-light); margin-top: 8px; }
+        .upload-status.success { color: var(--success-green); }
+        .upload-status.error { color: var(--danger-red); }
+
+        .category-image-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+        .category-image-block { background: var(--light-gray); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 14px; }
+        .category-image-block h4 { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .category-image-block .helper-text { font-size: 11px; color: var(--text-light); margin-bottom: 10px; }
+        .category-image-block .image-upload-area { padding: 18px 12px; }
+        .category-image-block .image-upload-area i { font-size: 24px; margin-bottom: 6px; }
+        .category-image-block .image-upload-area p { font-size: 12px; }
+        .category-image-block .image-upload-area small { font-size: 10px; }
+        .cat-preview-single { position: relative; margin-top: 10px; border-radius: 8px; overflow: hidden; background: var(--white); border: 1px solid var(--border-color); display: none; }
+        .cat-preview-single.show { display: block; }
+        .cat-preview-single img { width: 100%; height: 120px; object-fit: contain; padding: 8px; }
+        .cat-preview-single .remove-btn { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--danger-red); color: white; border: none; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+        .cat-preview-single .remove-btn:hover { background: #c0392b; }
+
+        .btn-primary, .btn-success, .btn-danger, .btn-outline { cursor: pointer; transition: var(--transition); }
+        .btn-primary { padding: 10px 28px; background: var(--primary); color: var(--white); border: none; border-radius: var(--radius); font-weight: 700; font-size: 14px; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(62, 64, 149, 0.3); }
+        .btn-success { padding: 10px 28px; background: var(--success-green); color: var(--white); border: none; border-radius: var(--radius); font-weight: 700; font-size: 14px; }
+        .btn-success:hover { background: #138a45; transform: translateY(-2px); }
+        .btn-success:disabled, .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-danger { padding: 8px 16px; background: var(--danger-red); color: var(--white); border: none; border-radius: var(--radius); font-weight: 600; font-size: 12px; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-outline { padding: 10px 28px; background: transparent; color: var(--text-dark); border: 2px solid var(--border-color); border-radius: var(--radius); font-weight: 600; font-size: 14px; }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        .table-responsive { overflow-x: auto; max-height: 500px; overflow-y: auto; }
+        .table-responsive::-webkit-scrollbar { width: 6px; height: 6px; }
+        .table-responsive::-webkit-scrollbar-track { background: var(--light-gray); border-radius: 10px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .admin-table th { text-align: left; padding: 12px 14px; background: var(--light-gray); font-weight: 700; color: var(--text-dark); border-bottom: 2px solid var(--border-color); position: sticky; top: 0; z-index: 10; }
+        .admin-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .admin-table tr:hover td { background: var(--primary-light); }
+        .product-thumb-wrapper { width: 50px; height: 50px; border-radius: 6px; overflow: hidden; background: var(--light-gray); display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); position: relative; }
+        .product-thumb { width: 50px; height: 50px; object-fit: contain; display: block; }
+        .image-count-badge { position: absolute; top: -4px; right: -4px; background: var(--primary); color: white; font-size: 9px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--white); }
+        .no-image-icon { color: #999; font-size: 18px; }
+        .badge-status { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-status.in-stock { background: #d5f5e3; color: #18a957; }
+        .badge-status.out-of-stock { background: #fadbd8; color: #e74c3c; }
+        .badge-status.ask-price { background: #f39c12; color: white; }
+        .badge-status.custom-badge { background: #8e44ad; color: white; }
+        .admin-table .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .admin-table .actions button { padding: 5px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; transition: var(--transition); }
+        .edit-btn { background: var(--primary-light); color: var(--primary); }
+        .edit-btn:hover { background: var(--primary); color: var(--white); }
+        .delete-btn { background: #fadbd8; color: var(--danger-red); }
+        .delete-btn:hover { background: var(--danger-red); color: var(--white); }
+
+        .brand-admin-preview { margin-top: 10px; width: 180px; height: 110px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--light-gray); display: none; align-items: center; justify-content: center; overflow: hidden; }
+        .brand-admin-preview.show { display: flex; }
+        .brand-admin-preview img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+        .brand-table-thumb { width: 65px; height: 50px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--light-gray); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .brand-table-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+        .customer-name-admin { font-weight: 600; font-size: 14px; }
+
+        .categories-container { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .categories-column { background: var(--light-gray); padding: 16px; border-radius: var(--radius); border: 1px solid var(--border-color); }
+        .categories-column h4 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 8px; }
+        .categories-column h4 .count { font-size: 12px; font-weight: 400; color: var(--text-light); }
+        .category-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--white); border-radius: var(--radius); transition: var(--transition); border: 1px solid transparent; margin-bottom: 6px; }
+        .category-item:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+        .category-item .cat-info { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .category-item .cat-thumb { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; background: var(--light-gray); border: 1px solid var(--border-color); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .category-item .cat-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .category-item .cat-thumb .no-image-icon { font-size: 14px; color: #bbb; }
+        .category-item .cat-name { font-weight: 600; font-size: 13px; }
+        .category-item .cat-count { font-size: 11px; color: var(--text-light); margin-left: 6px; }
+        .category-item .cat-actions { display: flex; gap: 4px; }
+        .category-item .cat-actions button { background: none; border: none; cursor: pointer; color: var(--text-light); transition: var(--transition); padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .category-item .cat-actions button:hover { background: rgba(0, 0, 0, 0.05); color: var(--primary); }
+        .category-item .cat-actions .cat-delete:hover { color: var(--danger-red); }
+
+        .toast { position: fixed; bottom: 30px; right: 30px; max-width: 400px; padding: 14px 24px; border-radius: var(--radius); color: var(--white); font-weight: 600; font-size: 14px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15); z-index: 9999; transform: translateY(100px); opacity: 0; transition: all 0.4s ease; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: var(--success-green); }
+        .toast.error { background: var(--danger-red); }
+        .toast.info { background: var(--primary); }
+
+        .loading-spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid var(--border-color); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .empty-state i { font-size: 35px; display: block; margin-bottom: 10px; }
 
-        button,
-        input,
-        select,
-        textarea {
-            font-family: inherit;
-        }
-
-        img {
-            -webkit-user-drag: none;
-            user-drag: none;
-            -webkit-user-select: none;
-            user-select: none;
-            pointer-events: none;
-        }
-
-        /* ===== LOGIN ===== */
-        .login-page {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            padding: 20px;
-        }
-
-        .login-box {
-            background: var(--white);
-            padding: 40px 35px;
-            border-radius: var(--radius);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-            max-width: 400px;
-            width: 100%;
-        }
-
-        .login-box .logo {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .login-box .logo img {
-            height: 50px;
-            max-width: 180px;
-            object-fit: contain;
-            margin-bottom: 10px;
-            display: inline-block;
-        }
-
-        .login-box .logo h2 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 22px;
-            color: var(--primary);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .login-box .logo p {
-            font-size: 13px;
-            color: var(--text-light);
-        }
-
-        .login-box label {
-            font-size: 13px;
-            font-weight: 600;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .login-box input {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--radius);
-            font-size: 14px;
-            margin-bottom: 16px;
-            outline: none;
-            transition: var(--transition);
-        }
-
-        .login-box input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(62, 64, 149, 0.1);
-        }
-
-        .login-btn {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
-            color: var(--white);
-            border: none;
-            border-radius: var(--radius);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .login-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(62, 64, 149, 0.4);
-        }
-
-        .login-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .login-error {
-            color: var(--danger-red);
-            font-size: 13px;
-            text-align: center;
-            margin-top: 10px;
-            display: none;
-        }
-
-        /* ===== ADMIN CONTAINER ===== */
-        .admin-container {
-            display: none;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .admin-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 24px;
-            background: var(--white);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .admin-header .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .admin-header .brand img {
-            height: 36px;
-            max-width: 150px;
-            object-fit: contain;
-        }
-
-        .admin-header .brand h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .admin-header .brand h1 span {
-            font-family: 'Inter', sans-serif;
-            font-weight: 400;
-            color: var(--text-light);
-            font-size: 14px;
-        }
-
-        .admin-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .admin-name {
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .logout-btn {
-            padding: 8px 20px;
-            background: var(--danger-red);
-            color: var(--white);
-            border: none;
-            border-radius: var(--radius);
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 12px;
-            transition: var(--transition);
-        }
-
-        .logout-btn:hover {
-            background: #c0392b;
-        }
-
-        /* ===== STATS ===== */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .stat-card {
-            background: var(--white);
-            padding: 20px;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            text-align: center;
-        }
-
-        .stat-card .number {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--primary);
-            display: block;
-        }
-
-        .stat-card .label {
-            font-size: 13px;
-            color: var(--text-light);
-        }
-
-        /* ===== TABS ===== */
-        .admin-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .admin-tab {
-            padding: 10px 24px;
-            background: var(--white);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 13px;
-            transition: var(--transition);
-            color: var(--text-dark);
-        }
-
-        .admin-tab:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .admin-tab.active {
-            background: var(--primary);
-            color: var(--white);
-            border-color: var(--primary);
-        }
-
-        .admin-tab i {
-            margin-right: 6px;
-        }
-
-        .tab-content {
-            display: none;
-            background: var(--white);
-            padding: 24px;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-        }
-
-        .tab-content.active {
-            display: block;
-            animation: fadeInUp 0.3s ease forwards;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* ===== FORM ===== */
-        .admin-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px 24px;
-        }
-
-        .admin-form .full-width {
-            grid-column: 1 / -1;
-        }
-
-        .admin-form label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-dark);
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .admin-form label .optional {
-            font-weight: 400;
-            color: var(--text-light);
-            font-size: 11px;
-            margin-left: 4px;
-        }
-
-        .admin-form input,
-        .admin-form select,
-        .admin-form textarea {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--radius);
-            font-size: 13px;
-            transition: var(--transition);
-            outline: none;
-        }
-
-        .admin-form input:focus,
-        .admin-form select:focus,
-        .admin-form textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(62, 64, 149, 0.1);
-        }
-
-        .admin-form input:disabled,
-        .admin-form input.disabled-input {
-            background: var(--light-gray);
-            color: var(--text-light);
-            cursor: not-allowed;
-        }
-
-        .admin-form textarea {
-            resize: vertical;
-            font-family: 'Courier New', monospace;
-        }
-
-        .admin-form .helper-text {
-            font-size: 11px;
-            color: var(--text-light);
-            margin-top: 4px;
-        }
-
-        /* ===== SLUG FIELD ===== */
-        #productSlug {
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            background: var(--light-gray);
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        .slug-preview-text {
-            font-size: 11px;
-            color: var(--text-light);
-            margin-top: 4px;
-        }
-
-        .slug-preview-text code {
-            background: var(--primary-light);
-            padding: 1px 6px;
-            border-radius: 4px;
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        /* ===== MARKDOWN HELP & PREVIEW ===== */
-        .markdown-help {
-            background: var(--primary-light);
-            border-left: 4px solid var(--primary);
-            padding: 12px 16px;
-            border-radius: var(--radius);
-            font-size: 12px;
-            color: var(--text-dark);
-            margin-top: 8px;
-            line-height: 1.8;
-        }
-
-        .markdown-help>strong:first-child {
-            color: var(--primary);
-            display: block;
-            margin-bottom: 4px;
-            font-size: 12px;
-        }
-
-        .markdown-help strong,
-        .markdown-help b {
-            font-weight: 700;
-        }
-
-        .markdown-help em {
-            font-style: italic;
-        }
-
-        .markdown-help u {
-            text-decoration: underline;
-        }
-
-        .markdown-help s {
-            text-decoration: line-through;
-        }
-
-        .markdown-help code {
-            background: var(--white);
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-family: 'Courier New', monospace;
-            font-size: 11px;
-            color: var(--primary-dark);
-            border: 1px solid rgba(62, 64, 149, 0.15);
-        }
-
-        .preview-box {
-            background: #fafafa;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            padding: 16px;
-            margin-top: 8px;
-            min-height: 60px;
-            font-size: 14px;
-            line-height: 1.8;
-            color: var(--text-dark);
-            word-wrap: break-word;
-        }
-
-        .preview-box:empty::before {
-            content: 'Preview will appear here as you type...';
-            color: var(--text-light);
-            font-style: italic;
-        }
-
-        .preview-box strong {
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .preview-box em {
-            font-style: italic;
-        }
-
-        .preview-box u {
-            text-decoration: underline;
-        }
-
-        .preview-box s {
-            text-decoration: line-through;
-            opacity: 0.7;
-        }
-
-        .preview-box a {
-            color: var(--primary);
-            text-decoration: underline;
-        }
-
-        /* ===== MULTI-IMAGE UPLOAD ===== */
-        .multi-image-upload {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .image-upload-area {
-            border: 2px dashed var(--border-color);
-            padding: 25px 20px;
-            text-align: center;
-            border-radius: var(--radius);
-            cursor: pointer;
-            transition: var(--transition);
-            background: var(--light-gray);
-        }
-
-        .image-upload-area:hover {
-            border-color: var(--primary);
-            background: var(--primary-light);
-        }
-
-        .image-upload-area.uploading {
-            pointer-events: none;
-            opacity: 0.7;
-        }
-
-        .image-upload-area i {
-            font-size: 32px;
-            color: var(--primary);
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .image-upload-area p {
-            font-size: 13px;
-            color: var(--text-light);
-        }
-
-        .image-upload-area small {
-            display: block;
-            margin-top: 5px;
-            color: var(--text-light);
-            font-size: 11px;
-        }
-
-        .image-counter {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--primary);
-            background: var(--primary-light);
-            padding: 6px 14px;
-            border-radius: 20px;
-            display: inline-block;
-            margin-bottom: 8px;
-        }
-
-        .image-preview-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .image-preview-item {
-            position: relative;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            overflow: hidden;
-            background: #fafafa;
-            aspect-ratio: 1/1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-        }
-
-        .image-preview-item.main-image {
-            border: 3px solid var(--success-green);
-            box-shadow: 0 0 0 3px rgba(24, 169, 87, 0.15);
-        }
-
-        .image-preview-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            padding: 6px;
-        }
-
-        .image-preview-item .img-actions {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            display: flex;
-            gap: 4px;
-        }
-
-        .image-preview-item .img-actions button {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            border: none;
-            cursor: pointer;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-        }
-
-        .img-remove-btn {
-            background: var(--danger-red);
-            color: white;
-        }
-
-        .img-remove-btn:hover {
-            background: #c0392b;
-        }
-
-        .img-main-btn {
-            background: var(--primary);
-            color: white;
-        }
-
-        .img-main-btn:hover {
-            background: var(--primary-dark);
-        }
-
-        .image-preview-item .main-label {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--success-green);
-            color: white;
-            font-size: 9px;
-            font-weight: 700;
-            text-align: center;
-            padding: 2px 0;
-            letter-spacing: 0.5px;
-        }
-
-        .upload-status {
-            font-size: 12px;
-            color: var(--text-light);
-            margin-top: 8px;
-        }
-
-        .upload-status.success {
-            color: var(--success-green);
-        }
-
-        .upload-status.error {
-            color: var(--danger-red);
-        }
-
-        /* ===== CATEGORY IMAGE UPLOAD ===== */
-        .category-image-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-top: 4px;
-        }
-
-        .category-image-block {
-            background: var(--light-gray);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            padding: 14px;
-        }
-
-        .category-image-block h4 {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 4px;
-        }
-
-        .category-image-block .helper-text {
-            font-size: 11px;
-            color: var(--text-light);
-            margin-bottom: 10px;
-        }
-
-        .category-image-block .image-upload-area {
-            padding: 18px 12px;
-        }
-
-        .category-image-block .image-upload-area i {
-            font-size: 24px;
-            margin-bottom: 6px;
-        }
-
-        .category-image-block .image-upload-area p {
-            font-size: 12px;
-        }
-
-        .category-image-block .image-upload-area small {
-            font-size: 10px;
-        }
-
-        .cat-preview-single {
-            position: relative;
-            margin-top: 10px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: var(--white);
-            border: 1px solid var(--border-color);
-            display: none;
-        }
-
-        .cat-preview-single.show {
-            display: block;
-        }
-
-        .cat-preview-single img {
-            width: 100%;
-            height: 120px;
-            object-fit: contain;
-            padding: 8px;
-        }
-
-        .cat-preview-single .remove-btn {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: var(--danger-red);
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cat-preview-single .remove-btn:hover {
-            background: #c0392b;
-        }
-
-        /* ===== BUTTONS ===== */
-        .btn-primary,
-        .btn-success,
-        .btn-danger,
-        .btn-outline {
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .btn-primary {
-            padding: 10px 28px;
-            background: var(--primary);
-            color: var(--white);
-            border: none;
-            border-radius: var(--radius);
-            font-weight: 700;
-            font-size: 14px;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(62, 64, 149, 0.3);
-        }
-
-        .btn-success {
-            padding: 10px 28px;
-            background: var(--success-green);
-            color: var(--white);
-            border: none;
-            border-radius: var(--radius);
-            font-weight: 700;
-            font-size: 14px;
-        }
-
-        .btn-success:hover {
-            background: #138a45;
-            transform: translateY(-2px);
-        }
-
-        .btn-success:disabled,
-        .btn-primary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-danger {
-            padding: 8px 16px;
-            background: var(--danger-red);
-            color: var(--white);
-            border: none;
-            border-radius: var(--radius);
-            font-weight: 600;
-            font-size: 12px;
-        }
-
-        .btn-danger:hover {
-            background: #c0392b;
-        }
-
-        .btn-outline {
-            padding: 10px 28px;
-            background: transparent;
-            color: var(--text-dark);
-            border: 2px solid var(--border-color);
-            border-radius: var(--radius);
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .btn-outline:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        /* ===== TABLE ===== */
-        .table-responsive {
-            overflow-x: auto;
-            max-height: 500px;
-            overflow-y: auto;
-        }
-
-        .table-responsive::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        .table-responsive::-webkit-scrollbar-track {
-            background: var(--light-gray);
-            border-radius: 10px;
-        }
-
-        .table-responsive::-webkit-scrollbar-thumb {
-            background: var(--primary);
-            border-radius: 10px;
-        }
-
-        .admin-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        .admin-table th {
-            text-align: left;
-            padding: 12px 14px;
-            background: var(--light-gray);
-            font-weight: 700;
-            color: var(--text-dark);
-            border-bottom: 2px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .admin-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border-color);
-            vertical-align: middle;
-        }
-
-        .admin-table tr:hover td {
-            background: var(--primary-light);
-        }
-
-        .product-thumb-wrapper {
-            width: 50px;
-            height: 50px;
-            border-radius: 6px;
-            overflow: hidden;
-            background: var(--light-gray);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--border-color);
-            position: relative;
-        }
-
-        .product-thumb {
-            width: 50px;
-            height: 50px;
-            object-fit: contain;
-            display: block;
-        }
-
-        .image-count-badge {
-            position: absolute;
-            top: -4px;
-            right: -4px;
-            background: var(--primary);
-            color: white;
-            font-size: 9px;
-            font-weight: 700;
-            min-width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid var(--white);
-        }
-
-        .no-image-icon {
-            color: #999;
-            font-size: 18px;
-        }
-
-        .badge-status {
-            display: inline-block;
-            padding: 2px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .badge-status.in-stock {
-            background: #d5f5e3;
-            color: #18a957;
-        }
-
-        .badge-status.out-of-stock {
-            background: #fadbd8;
-            color: #e74c3c;
-        }
-
-        .badge-status.ask-price {
-            background: #f39c12;
-            color: white;
-        }
-
-        .badge-status.custom-badge {
-            background: #8e44ad;
-            color: white;
-        }
-
-        .admin-table .actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .admin-table .actions button {
-            padding: 5px 12px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            transition: var(--transition);
-        }
-
-        .edit-btn {
-            background: var(--primary-light);
-            color: var(--primary);
-        }
-
-        .edit-btn:hover {
-            background: var(--primary);
-            color: var(--white);
-        }
-
-        .delete-btn {
-            background: #fadbd8;
-            color: var(--danger-red);
-        }
-
-        .delete-btn:hover {
-            background: var(--danger-red);
-            color: var(--white);
-        }
-
-        /* ===== TRUSTED BRANDS & VALUABLE CUSTOMERS ===== */
-        .brand-admin-preview {
-            margin-top: 10px;
-            width: 180px;
-            height: 110px;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            background: var(--light-gray);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .brand-admin-preview.show {
-            display: flex;
-        }
-
-        .brand-admin-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            padding: 8px;
-        }
-
-        .brand-table-thumb {
-            width: 65px;
-            height: 50px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background: var(--light-gray);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .brand-table-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            padding: 4px;
-        }
-
-        .customer-name-admin {
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        /* ===== CATEGORIES ===== */
-        .categories-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-
-        .categories-column {
-            background: var(--light-gray);
-            padding: 16px;
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-        }
-
-        .categories-column h4 {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .categories-column h4 .count {
-            font-size: 12px;
-            font-weight: 400;
-            color: var(--text-light);
-        }
-
-        .category-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 12px;
-            background: var(--white);
-            border-radius: var(--radius);
-            transition: var(--transition);
-            border: 1px solid transparent;
-            margin-bottom: 6px;
-        }
-
-        .category-item:hover {
-            border-color: var(--primary);
-            box-shadow: var(--shadow);
-        }
-
-        .category-item .cat-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-        }
-
-        .category-item .cat-thumb {
-            width: 40px;
-            height: 40px;
-            border-radius: 6px;
-            overflow: hidden;
-            background: var(--light-gray);
-            border: 1px solid var(--border-color);
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .category-item .cat-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .category-item .cat-thumb .no-image-icon {
-            font-size: 14px;
-            color: #bbb;
-        }
-
-        .category-item .cat-name {
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .category-item .cat-count {
-            font-size: 11px;
-            color: var(--text-light);
-            margin-left: 6px;
-        }
-
-        .category-item .cat-actions {
-            display: flex;
-            gap: 4px;
-        }
-
-        .category-item .cat-actions button {
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--text-light);
-            transition: var(--transition);
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-        }
-
-        .category-item .cat-actions button:hover {
-            background: rgba(0, 0, 0, 0.05);
-            color: var(--primary);
-        }
-
-        .category-item .cat-actions .cat-delete:hover {
-            color: var(--danger-red);
-        }
-
-        /* ===== TOAST ===== */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            max-width: 400px;
-            padding: 14px 24px;
-            border-radius: var(--radius);
-            color: var(--white);
-            font-weight: 600;
-            font-size: 14px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-            z-index: 9999;
-            transform: translateY(100px);
-            opacity: 0;
-            transition: all 0.4s ease;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        .toast.success {
-            background: var(--success-green);
-        }
-
-        .toast.error {
-            background: var(--danger-red);
-        }
-
-        .toast.info {
-            background: var(--primary);
-        }
-
-        /* ===== LOADING ===== */
-        .loading-spinner {
-            display: inline-block;
-            width: 24px;
-            height: 24px;
-            border: 3px solid var(--border-color);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--text-light);
-        }
-
-        .empty-state i {
-            font-size: 35px;
-            display: block;
-            margin-bottom: 10px;
-        }
-
-        /* ===== RESPONSIVE ===== */
         @media (max-width: 1024px) {
-            .categories-container {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-
-            .category-image-row {
-                grid-template-columns: 1fr;
-            }
-
-            .brand-admin-preview {
-                width: 150px;
-                height: 95px;
-            }
+            .categories-container { grid-template-columns: 1fr; gap: 16px; }
+            .category-image-row { grid-template-columns: 1fr; }
+            .brand-admin-preview { width: 150px; height: 95px; }
         }
-
         @media (max-width: 768px) {
-            .admin-form {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-form .full-width {
-                grid-column: 1;
-            }
-
-            .admin-form .form-actions {
-                flex-direction: column;
-            }
-
-            .admin-form .form-actions button {
-                width: 100%;
-            }
-
-            .admin-header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .login-box {
-                padding: 30px 20px;
-            }
-
-            .admin-table th,
-            .admin-table td {
-                padding: 8px 10px;
-                font-size: 12px;
-            }
-
-            .product-thumb-wrapper,
-            .product-thumb {
-                width: 40px;
-                height: 40px;
-            }
-
-            .categories-container {
-                grid-template-columns: 1fr;
-            }
-
-            .category-item .cat-thumb {
-                width: 32px;
-                height: 32px;
-            }
-
-            .image-preview-grid {
-                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-            }
-
-            .category-image-row {
-                grid-template-columns: 1fr;
-            }
+            .admin-form { grid-template-columns: 1fr; }
+            .admin-form .full-width { grid-column: 1; }
+            .admin-form .form-actions { flex-direction: column; }
+            .admin-form .form-actions button { width: 100%; }
+            .admin-header { flex-direction: column; text-align: center; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .login-box { padding: 30px 20px; }
+            .admin-table th, .admin-table td { padding: 8px 10px; font-size: 12px; }
+            .product-thumb-wrapper, .product-thumb { width: 40px; height: 40px; }
+            .categories-container { grid-template-columns: 1fr; }
+            .category-item .cat-thumb { width: 32px; height: 32px; }
+            .image-preview-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+            .category-image-row { grid-template-columns: 1fr; }
         }
-
         @media (max-width: 480px) {
-            .admin-container {
-                padding: 10px;
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-
-            .stat-card {
-                padding: 15px 10px;
-            }
-
-            .stat-card .number {
-                font-size: 24px;
-            }
-
-            .admin-tab {
-                padding: 7px 12px;
-                font-size: 12px;
-            }
-
-            .admin-table th,
-            .admin-table td {
-                padding: 6px 8px;
-                font-size: 11px;
-            }
-
-            .product-thumb-wrapper,
-            .product-thumb {
-                width: 32px;
-                height: 32px;
-            }
-
-            .toast {
-                left: 16px;
-                right: 16px;
-                bottom: 16px;
-                max-width: none;
-                font-size: 13px;
-            }
-
-            .category-item .cat-thumb {
-                width: 28px;
-                height: 28px;
-            }
-
-            .image-preview-grid {
-                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-            }
+            .admin-container { padding: 10px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 15px 10px; }
+            .stat-card .number { font-size: 24px; }
+            .admin-tab { padding: 7px 12px; font-size: 12px; }
+            .admin-table th, .admin-table td { padding: 6px 8px; font-size: 11px; }
+            .product-thumb-wrapper, .product-thumb { width: 32px; height: 32px; }
+            .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; font-size: 13px; }
+            .category-item .cat-thumb { width: 28px; height: 28px; }
+            .image-preview-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
         }
     </style>
 </head>
@@ -1423,15 +337,13 @@
             <button class="admin-tab" data-tab="add-product"><i class="fas fa-plus-circle"></i> Add Product</button>
             <button class="admin-tab" data-tab="categories"><i class="fas fa-tags"></i> Categories</button>
             <button class="admin-tab" data-tab="trusted-brands"><i class="fas fa-handshake"></i> Trusted Brands</button>
-            <button class="admin-tab" data-tab="valuable-customers"><i class="fas fa-users"></i> Valuable
-                Customers</button>
+            <button class="admin-tab" data-tab="valuable-customers"><i class="fas fa-users"></i> Valuable Customers</button>
             <button class="admin-tab" data-tab="add-category"><i class="fas fa-plus"></i> Add Category</button>
         </div>
 
         <!-- ===== PRODUCTS TAB ===== -->
         <div class="tab-content active" id="tab-products">
-            <div
-                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
                 <h3 style="font-size:18px;"><i class="fas fa-box"></i> All Products</h3>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <input type="text" id="searchProducts" placeholder="Search products..."
@@ -1539,17 +451,16 @@
                 </div>
 
                 <div>
-                <label for="productPrice">Selling / Discounted Price (PKR) <span class="optional" id="priceRequiredLabel">(required)</span></label>
-                <input type="number" id="productPrice" placeholder="e.g. 9999" min="0" step="0.01">
-                <p class="helper-text" id="priceHelper">Ye wo final price hai jo customer pay karega</p>
+                    <label for="productPrice">Selling / Discounted Price (PKR) <span class="optional" id="priceRequiredLabel">(required)</span></label>
+                    <input type="number" id="productPrice" placeholder="e.g. 9999" min="0" step="0.01">
+                    <p class="helper-text" id="priceHelper">Ye wo final price hai jo customer pay karega</p>
                 </div>
 
-               <div>
-                <label for="productOriginalPrice">Original Price (PKR) <span class="optional">(optional — struck-through shown)</span></label>
-                <input type="number" id="productOriginalPrice" placeholder="e.g. 12000" min="0" step="0.01">
-                <p class="helper-text">Agar discount nahi dena, to ye khali chhor dein — sirf selling price show hogi</p>
-               </div>
-               
+                <div>
+                    <label for="productOriginalPrice">Original Price (PKR) <span class="optional">(optional — struck-through shown)</span></label>
+                    <input type="number" id="productOriginalPrice" placeholder="e.g. 12000" min="0" step="0.01">
+                    <p class="helper-text">Agar discount nahi dena, to ye khali chhor dein — sirf selling price show hogi</p>
+                </div>
 
                 <div>
                     <label for="productBadge">Badge Text <span class="optional">(optional)</span></label>
@@ -1559,11 +470,9 @@
                 <!-- ✅ KEY FEATURES -->
                 <div class="full-width">
                     <label>Key Features (4 bullet points)</label>
-                    <input type="text" id="productFeature1" placeholder="e.g. High Precision"
-                        style="margin-bottom:6px;">
+                    <input type="text" id="productFeature1" placeholder="e.g. High Precision" style="margin-bottom:6px;">
                     <input type="text" id="productFeature2" placeholder="e.g. Durable" style="margin-bottom:6px;">
-                    <input type="text" id="productFeature3" placeholder="e.g. Warranty Available"
-                        style="margin-bottom:6px;">
+                    <input type="text" id="productFeature3" placeholder="e.g. Warranty Available" style="margin-bottom:6px;">
                     <input type="text" id="productFeature4" placeholder="e.g. Rechargeable Battery">
                     <p class="helper-text">Ye points website par tick ke sath show honge</p>
                 </div>
@@ -1596,8 +505,7 @@
 
                 <!-- DESCRIPTION WITH MARKDOWN -->
                 <div class="full-width">
-                    <label for="productDesc">Description <span class="optional">(supports Markdown
-                            formatting)</span></label>
+                    <label for="productDesc">Description <span class="optional">(supports Markdown formatting)</span></label>
                     <textarea id="productDesc"
                         placeholder="Write your product description here...&#10;&#10;Tip: Use **text** for bold, *text* for italic, __text__ for underline, ~~text~~ for strikethrough"
                         rows="6"></textarea>
@@ -1642,8 +550,7 @@
                         <span class="count" id="mainCount">(0)</span>
                     </h4>
                     <div id="mainCategoriesList">
-                        <p style="color:var(--text-light); font-size:13px; text-align:center; padding:20px;">Loading
-                            main categories...</p>
+                        <p style="color:var(--text-light); font-size:13px; text-align:center; padding:20px;">Loading main categories...</p>
                     </div>
                 </div>
 
@@ -1654,8 +561,7 @@
                         <span class="count" id="subCount">(0)</span>
                     </h4>
                     <div id="subCategoriesList">
-                        <p style="color:var(--text-light); font-size:13px; text-align:center; padding:20px;">Loading
-                            sub-categories...</p>
+                        <p style="color:var(--text-light); font-size:13px; text-align:center; padding:20px;">Loading sub-categories...</p>
                     </div>
                 </div>
             </div>
@@ -1663,11 +569,9 @@
 
         <!-- ===== TRUSTED BRANDS ===== -->
         <div class="tab-content" id="tab-trusted-brands">
-            <div
-                style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
                 <h3 style="font-size:18px;"><i class="fas fa-handshake"></i> Trusted Brand Partners</h3>
-                <button class="btn-outline" type="button" id="refreshTrustedBrandsBtn"><i class="fas fa-sync-alt"></i>
-                    Refresh</button>
+                <button class="btn-outline" type="button" id="refreshTrustedBrandsBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
             </div>
 
             <form id="trustedBrandForm" class="admin-form" style="margin-bottom:24px;">
@@ -1700,8 +604,7 @@
                     <div id="trustedBrandUploadStatus" class="upload-status"></div>
                 </div>
                 <div class="full-width" style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <button type="submit" class="btn-success" id="saveTrustedBrandBtn"><i class="fas fa-plus"></i> Add
-                        Brand</button>
+                    <button type="submit" class="btn-success" id="saveTrustedBrandBtn"><i class="fas fa-plus"></i> Add Brand</button>
                     <button type="button" class="btn-outline" id="resetTrustedBrandBtn">Reset</button>
                 </div>
             </form>
@@ -1718,8 +621,7 @@
                     </thead>
                     <tbody id="trustedBrandsTableBody">
                         <tr>
-                            <td colspan="4" style="text-align:center; padding:25px; color:var(--text-light);">Loading
-                                trusted brands...</td>
+                            <td colspan="4" style="text-align:center; padding:25px; color:var(--text-light);">Loading trusted brands...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1728,11 +630,9 @@
 
         <!-- ===== VALUABLE CUSTOMERS ===== -->
         <div class="tab-content" id="tab-valuable-customers">
-            <div
-                style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
                 <h3 style="font-size:18px;"><i class="fas fa-users"></i> Valuable Customers</h3>
-                <button class="btn-outline" type="button" id="refreshCustomersBtn"><i class="fas fa-sync-alt"></i>
-                    Refresh</button>
+                <button class="btn-outline" type="button" id="refreshCustomersBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
             </div>
 
             <form id="customerForm" class="admin-form" style="margin-bottom:24px;">
@@ -1746,8 +646,7 @@
                     <input type="number" id="customerOrder" min="0" value="0">
                 </div>
                 <div class="full-width" style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <button type="submit" class="btn-success" id="saveCustomerBtn"><i class="fas fa-plus"></i> Add
-                        Customer</button>
+                    <button type="submit" class="btn-success" id="saveCustomerBtn"><i class="fas fa-plus"></i> Add Customer</button>
                     <button type="button" class="btn-outline" id="resetCustomerBtn">Reset</button>
                 </div>
             </form>
@@ -1763,8 +662,7 @@
                     </thead>
                     <tbody id="customersTableBody">
                         <tr>
-                            <td colspan="3" style="text-align:center; padding:25px; color:var(--text-light);">Loading
-                                customers...</td>
+                            <td colspan="3" style="text-align:center; padding:25px; color:var(--text-light);">Loading customers...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1788,15 +686,13 @@
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
                     <div>
                         <label for="newCategoryName"
-                            style="font-size:13px; font-weight:600; display:block; margin-bottom:4px;">Category Name
-                            *</label>
+                            style="font-size:13px; font-weight:600; display:block; margin-bottom:4px;">Category Name *</label>
                         <input type="text" id="newCategoryName" placeholder="Enter category name..."
                             style="width:100%; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:var(--radius); font-size:13px; outline:none;">
                     </div>
                     <div>
                         <label for="newCategoryParent"
-                            style="font-size:13px; font-weight:600; display:block; margin-bottom:4px;">Parent Category
-                            (for sub-category)</label>
+                            style="font-size:13px; font-weight:600; display:block; margin-bottom:4px;">Parent Category (for sub-category)</label>
                         <select id="newCategoryParent"
                             style="width:100%; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:var(--radius); font-size:13px; outline:none;">
                             <option value="">None (Main Category)</option>
@@ -1811,7 +707,6 @@
                     </label>
 
                     <div class="category-image-row">
-                        <!-- Image 1: Card Image -->
                         <div class="category-image-block">
                             <h4><i class="fas fa-th-large"></i> Card Image</h4>
                             <p class="helper-text">Shown on the "Shop by Category" cards on homepage</p>
@@ -1826,12 +721,10 @@
 
                             <div class="cat-preview-single" id="cardImagePreview">
                                 <img id="cardPreviewImg" src="" alt="Card Preview">
-                                <button type="button" class="remove-btn" id="removeCardImageBtn"><i
-                                        class="fas fa-times"></i></button>
+                                <button type="button" class="remove-btn" id="removeCardImageBtn"><i class="fas fa-times"></i></button>
                             </div>
                         </div>
 
-                        <!-- Image 2: Banner Image -->
                         <div class="category-image-block">
                             <h4><i class="fas fa-scroll"></i> Banner Image</h4>
                             <p class="helper-text">Shown in the scrolling banner at top (optional)</p>
@@ -1840,19 +733,16 @@
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <p>Click to upload banner image</p>
                                 <small>JPG, PNG, WEBP — Max 5MB</small>
-                                <input type="file" id="bannerImageFile"
-                                    accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+                                <input type="file" id="bannerImageFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
                             </div>
 
                             <div class="cat-preview-single" id="bannerImagePreview">
                                 <img id="bannerPreviewImg" src="" alt="Banner Preview">
-                                <button type="button" class="remove-btn" id="removeBannerImageBtn"><i
-                                        class="fas fa-times"></i></button>
+                                <button type="button" class="remove-btn" id="removeBannerImageBtn"><i class="fas fa-times"></i></button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Hidden URLs -->
                     <input type="hidden" id="categoryCardImageURL" value="">
                     <input type="hidden" id="categoryBannerImageURL" value="">
                 </div>
@@ -1885,38 +775,27 @@
 
         console.log('✅ Supabase initialized');
 
-        // =========================================================
-        // ===== R2 UPLOAD CONFIG =====
-        // =========================================================
         const R2_WORKER_URL = 'https://dry-firefly-73dc.scaleplanetbases.workers.dev/';
         const R2_UPLOAD_KEY = 'bef8fb27a74bed38b9cb6eaef6fde173dded2c4161aa5ab9fceb2696bc0bf855';
-
-        const UPLOAD_TIMEOUT_MS = 60000;   // 60s se zyada ruke to cancel + retry
-        const UPLOAD_MAX_ATTEMPTS = 4;     // total 4 koshishen
-
+        const UPLOAD_TIMEOUT_MS = 60000;
+        const UPLOAD_MAX_ATTEMPTS = 4;
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-        // Bari images ko chhota karta hai (max 1600px, WebP) taake slow net par bhi jaldi upload ho
         async function compressImage(file, maxDim = 1600, quality = 0.82) {
             try {
-                if (file.type === 'image/gif') return file;      // animation na tootay
-                if (file.size < 250 * 1024) return file;         // pehle se chhoti hai
-
+                if (file.type === 'image/gif') return file;
+                if (file.size < 250 * 1024) return file;
                 const bitmap = await createImageBitmap(file);
                 const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
                 const w = Math.round(bitmap.width * scale);
                 const h = Math.round(bitmap.height * scale);
-
                 const canvas = document.createElement('canvas');
                 canvas.width = w;
                 canvas.height = h;
                 canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
                 if (bitmap.close) bitmap.close();
-
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
-                // Browser WebP support na kare ya result bara ho to original hi bhejo
                 if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file;
-
                 const newName = file.name.replace(/\.[^.]+$/, '') + '.webp';
                 return new File([blob], newName, {type: 'image/webp'});
             } catch (e) {
@@ -1933,32 +812,25 @@
             for (let attempt = 1; attempt <= UPLOAD_MAX_ATTEMPTS; attempt++) {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
-
                 try {
                     if (onStatus) {
                         const kb = Math.round(prepared.size / 1024);
                         onStatus(attempt === 1 ? `Uploading (${kb} KB)...` : `Retrying ${attempt - 1}/${UPLOAD_MAX_ATTEMPTS - 1} (${kb} KB)...`);
                     }
-
                     const fd = new FormData();
                     fd.append('file', prepared);
                     fd.append('folder', folder);
-
                     const res = await fetch(R2_WORKER_URL, {
                         method: 'POST',
                         headers: {'x-upload-key': R2_UPLOAD_KEY},
                         body: fd,
                         signal: controller.signal
                     });
-
                     let data = null;
                     try {data = await res.json();} catch (_) { /* ignore */}
-
                     if (res.ok && data && data.url) return data.url;
-
                     const msg = (data && data.error) ? data.error : `Upload failed (HTTP ${res.status})`;
                     const err = new Error(msg);
-                    // 4xx (408/429 ke ilawa) = file ya key ka masla, retry se theek nahi hoga
                     if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
                         err.permanent = true;
                         throw err;
@@ -1977,26 +849,18 @@
                 } finally {
                     clearTimeout(timer);
                 }
-
                 if (attempt < UPLOAD_MAX_ATTEMPTS) await sleep(1500 * attempt);
             }
-
             throw lastError || new Error('Upload failed.');
         }
 
-        // =========================================================
-        // ===== AUTO-GENERATE PRODUCT PAGE (via Edge Function) =====
-        // =========================================================
-        // ⚠️ YEH URL AUR KEY APNE NAYE PROJECT KI HAIN
         const SERVICE_ROLE_KEY = 'sb_secret_n1S6w46fdJzulVgRGpQpWg_KdrV_w0c';
         const EDGE_FUNCTION_URL = 'https://lwsfenkvgrqnjmsxfuqo.supabase.co/functions/v1/generate-product-page';
 
         async function generateProductPage(productId) {
             if (!productId) return {success: false, error: 'No product ID'};
-
             try {
                 console.log('🚀 Calling Edge Function for product:', productId);
-
                 const response = await fetch(EDGE_FUNCTION_URL, {
                     method: 'POST',
                     headers: {
@@ -2005,10 +869,8 @@
                     },
                     body: JSON.stringify({product_id: productId})
                 });
-
                 let result;
                 try {result = await response.json();} catch (e) {result = {error: 'Invalid JSON response from Edge Function'};}
-
                 if (response.ok && result.success) {
                     console.log('✅ Product page generated:', result.url);
                     return {success: true, url: result.url, slug: result.slug};
@@ -2022,7 +884,6 @@
             }
         }
 
-        // ===== ELEMENT REFERENCES =====
         const loginPage = document.getElementById('loginPage');
         const adminDashboard = document.getElementById('adminDashboard');
         const loginForm = document.getElementById('loginForm');
@@ -2074,7 +935,6 @@
         const mainCount = document.getElementById('mainCount');
         const subCount = document.getElementById('subCount');
 
-        // ===== CATEGORY IMAGE REFS =====
         const cardImageUploadArea = document.getElementById('cardImageUploadArea');
         const cardImageFile = document.getElementById('cardImageFile');
         const cardImagePreview = document.getElementById('cardImagePreview');
@@ -2089,7 +949,6 @@
         const removeBannerImageBtn = document.getElementById('removeBannerImageBtn');
         const categoryBannerImageURL = document.getElementById('categoryBannerImageURL');
 
-        // ===== TRUSTED BRANDS / CUSTOMERS REFS =====
         const trustedBrandForm = document.getElementById('trustedBrandForm');
         const trustedBrandName = document.getElementById('trustedBrandName');
         const trustedBrandOrder = document.getElementById('trustedBrandOrder');
@@ -2111,7 +970,6 @@
         const customersTableBody = document.getElementById('customersTableBody');
         const saveCustomerBtn = document.getElementById('saveCustomerBtn');
 
-        // ===== STATE =====
         let allProducts = [];
         let allCategories = [];
         let editingProductId = null;
@@ -2135,9 +993,6 @@
 
         const MAX_IMAGES = 5;
 
-        // =========================================================
-        // ===== SLUG GENERATION =====
-        // =========================================================
         function generateSlugFromNameAndModel(name, model) {
             if (!name || name.trim() === '') return '';
             let base = name.trim();
@@ -2156,10 +1011,8 @@
         function autoGenerateSlug() {
             if (slugManuallyEdited) return;
             if (!productName || !productSlug) return;
-
             const name = productName.value.trim();
             const model = productModelNumber ? productModelNumber.value.trim() : '';
-
             if (!name) {
                 productSlug.value = '';
                 if (slugPreview) {
@@ -2167,7 +1020,6 @@
                 }
                 return;
             }
-
             let base = generateSlugFromNameAndModel(name, model) || 'product';
             let slug = base;
             let counter = 1;
@@ -2175,7 +1027,6 @@
                 counter++;
                 slug = `${base}-${counter}`;
             }
-
             productSlug.value = slug;
             if (slugPreview) {
                 slugPreview.innerHTML = `Website URL: <code>https://scaleplanet.pk/products/${escapeHtml(slug)}.html</code>`;
@@ -2185,31 +1036,20 @@
         if (productName) productName.addEventListener('input', autoGenerateSlug);
         if (productModelNumber) productModelNumber.addEventListener('input', autoGenerateSlug);
 
-        // =========================================================
-        // ===== MARKDOWN PARSER =====
-        // =========================================================
         function parseMarkdown(text) {
             if (!text) return '';
-            // Normalize line endings + literal "\n" text
-            const normalized = String(text)
-                .replace(/\r\n?/g, '\n')
-                .replace(/\\r\\n|\\n/g, '\n');
-
+            const normalized = String(text).replace(/\r\n?/g, '\n').replace(/\\r\\n|\\n/g, '\n');
             let html = normalized
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
-
             html = html.replace(/\*\*\*((?:(?!\n\n)[\s\S])+?)\*\*\*/g, '<strong><em>$1</em></strong>');
             html = html.replace(/\*\*((?:(?!\n\n)[\s\S])+?)\*\*/g, '<strong>$1</strong>');
-            // Italic without lookbehind (Safari-safe)
             html = html.replace(/(^|[^*\w])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?![*\w])/g, '$1<em>$2</em>');
             html = html.replace(/__((?:(?!\n\n)[\s\S])+?)__/g, '<u>$1</u>');
             html = html.replace(/~~((?:(?!\n\n)[\s\S])+?)~~/g, '<s>$1</s>');
             html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\)\s]+)\)/g,
                 '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-            // Paragraphs (blank line) + single line breaks
             return html
                 .split(/\n{2,}/)
                 .map(p => p.trim())
@@ -2226,24 +1066,23 @@
 
         productDesc.addEventListener('input', updateDescriptionPreview);
 
-       function updatePriceFieldState() {
-    if (productStock.value === 'ask-price') {
-        productPrice.removeAttribute('required');
-        productPrice.classList.add('disabled-input');
-        if (priceRequiredLabel) priceRequiredLabel.textContent = '(optional - can be left empty)';
-        if (priceHelper) priceHelper.textContent = 'Aap price khali chhor sakte hain — website par "Ask for Price" show hoga';
-    } else {
-        productPrice.setAttribute('required', 'required');
-        productPrice.classList.remove('disabled-input');
-        if (priceRequiredLabel) priceRequiredLabel.textContent = '(required)';
-        if (priceHelper) priceHelper.textContent = 'Ye final selling price hai — original price se choti honi chahiye (agar discount dena hai)';
-    }
-}
+        function updatePriceFieldState() {
+            if (productStock.value === 'ask-price') {
+                productPrice.removeAttribute('required');
+                productPrice.classList.add('disabled-input');
+                if (priceRequiredLabel) priceRequiredLabel.textContent = '(optional - can be left empty)';
+                if (priceHelper) priceHelper.textContent = 'Aap price khali chhor sakte hain — website par "Ask for Price" show hoga';
+            } else {
+                productPrice.setAttribute('required', 'required');
+                productPrice.classList.remove('disabled-input');
+                if (priceRequiredLabel) priceRequiredLabel.textContent = '(required)';
+                if (priceHelper) priceHelper.textContent = 'Ye final selling price hai — original price se choti honi chahiye (agar discount dena hai)';
+            }
+        }
 
         productStock.addEventListener('change', updatePriceFieldState);
         updatePriceFieldState();
 
-        // ===== AUTH =====
         supabaseClient.auth.onAuthStateChange(async (event, session) => {
             if (session) {
                 adminName.innerHTML = `<i class="fas fa-user-circle"></i> ${escapeHtml(session.user.email || 'Admin')}`;
@@ -2279,11 +1118,9 @@
             e.preventDefault();
             const email = document.getElementById('adminEmail').value.trim();
             const password = document.getElementById('adminPassword').value;
-
             loginError.style.display = 'none';
             loginBtn.disabled = true;
             loginBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Logging in...`;
-
             try {
                 const {error} = await supabaseClient.auth.signInWithPassword({email, password});
                 if (error) throw error;
@@ -2321,10 +1158,8 @@
             }
         }
 
-        // ===== LOAD PRODUCTS =====
         async function loadProducts(force = false) {
             if (productsLoaded && !force) {renderProducts(); return;}
-
             productsTableBody.innerHTML = `
                 <tr>
                     <td colspan="9" style="text-align:center; padding:30px;">
@@ -2334,13 +1169,11 @@
                 </tr>
             `;
             noProductsMsg.style.display = 'none';
-
             try {
                 const {data, error} = await supabaseClient
                     .from('products')
                     .select('*')
                     .order('name', {ascending: true});
-
                 if (error) throw error;
                 allProducts = data || [];
                 productsLoaded = true;
@@ -2396,13 +1229,24 @@
                     slugHtml = `<span style="color:#999; font-size:11px; font-style:italic;">No slug</span>`;
                 }
 
+                // ===== PATCHED: Price display with original struck-through =====
                 let priceDisplay = '';
                 const stockStatus = product.stock_status || 'in-stock';
                 if (stockStatus === 'ask-price') {
                     priceDisplay = `<span style="color:#f39c12; font-weight:700;">Ask for Price</span>`;
                 } else {
-                    const price = Number(product.price) || 0;
-                    priceDisplay = `PKR ${price.toLocaleString()}`;
+                    const cur = (product.price != null && product.price !== '') ? Number(product.price) : null;
+                    const orig = (product.original_price != null && product.original_price !== '') ? Number(product.original_price) : null;
+                    if (cur !== null && orig !== null && orig > cur) {
+                        priceDisplay = `
+                            <span style="text-decoration:line-through; color:#999; font-size:11px; display:block;">PKR ${orig.toLocaleString()}</span>
+                            <strong style="color:#18a957;">PKR ${cur.toLocaleString()}</strong>
+                        `;
+                    } else if (cur !== null) {
+                        priceDisplay = `PKR ${cur.toLocaleString()}`;
+                    } else {
+                        priceDisplay = `<span style="color:#999;">-</span>`;
+                    }
                 }
 
                 let statusClass = 'in-stock';
@@ -2481,24 +1325,17 @@
             document.getElementById('totalSubCategories').textContent = subCats.length;
         }
 
-        // =========================================================
-        // ===== GENERATE ALL SLUGS =====
-        // =========================================================
         document.getElementById('generateAllSlugsBtn')?.addEventListener('click', async function () {
             const missing = allProducts.filter(p => !p.slug || p.slug.trim() === '');
             if (missing.length === 0) {
                 showToast('All products already have slugs.', 'info');
                 return;
             }
-
             if (!confirm(`Generate slugs for ${missing.length} product(s)?`)) return;
-
             this.disabled = true;
             this.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Generating...`;
-
             let success = 0, failed = 0;
             const usedSlugs = new Set(allProducts.filter(p => p.slug && p.slug.trim() !== '').map(p => p.slug));
-
             for (const product of missing) {
                 try {
                     let base = generateSlugFromNameAndModel(product.name, product.model_number) || `product-${product.id}`;
@@ -2508,12 +1345,10 @@
                         counter++;
                         slug = `${base}-${counter}`;
                     }
-
                     const {error} = await supabaseClient
                         .from('products')
                         .update({slug})
                         .eq('id', product.id);
-
                     if (error) throw error;
                     usedSlugs.add(slug);
                     success++;
@@ -2523,10 +1358,8 @@
                     failed++;
                 }
             }
-
             this.disabled = false;
             this.innerHTML = `<i class="fas fa-magic"></i> Generate All Slugs`;
-
             showToast(`✅ ${success} slug(s) generated!${failed ? ` ${failed} failed.` : ''}`, success ? 'success' : 'error');
             if (success > 0) {
                 productsLoaded = false;
@@ -2534,30 +1367,21 @@
             }
         });
 
-        // =========================================================
-        // ===== GENERATE ALL PAGES =====
-        // =========================================================
         document.getElementById('generateAllPagesBtn')?.addEventListener('click', async function () {
             const missing = allProducts.filter(p => !p.slug || p.slug.trim() === '');
             if (missing.length > 0) {
                 showToast(`Pehle ${missing.length} products ke slugs generate karein!`, 'error');
                 return;
             }
-
             if (!confirm(`Sab ${allProducts.length} products ke pages generate karein? Isme kuch waqt lagega.`)) return;
-
             const btn = this;
             btn.disabled = true;
             btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Starting...`;
-
             let success = 0;
             let failed = 0;
-
             for (let i = 0; i < allProducts.length; i++) {
                 const product = allProducts[i];
-
                 btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${i + 1} / ${allProducts.length}`;
-
                 try {
                     const result = await generateProductPage(product.id);
                     if (result.success) {
@@ -2571,18 +1395,14 @@
                     failed++;
                     console.error(`❌ ${product.name}:`, error);
                 }
-
                 await new Promise(r => setTimeout(r, 1000));
             }
-
             btn.disabled = false;
             btn.innerHTML = `<i class="fas fa-rocket"></i> Generate All Pages`;
-
             showToast(`✅ ${success} pages generated! ${failed ? `❌ ${failed} failed.` : ''}`,
                 success > 0 ? 'success' : 'error');
         });
 
-        // ===== TRUSTED BRANDS =====
         async function loadTrustedBrands(force = false) {
             if (trustedBrandsLoaded && !force) {renderTrustedBrands(); return;}
             trustedBrandsTableBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:25px; color:var(--text-light);">Loading trusted brands...</td></tr>`;
@@ -2727,7 +1547,6 @@
             saveTrustedBrandBtn.innerHTML = `<i class="fas fa-plus"></i> Add Brand`;
         }
 
-        // ===== VALUABLE CUSTOMERS =====
         async function loadValuableCustomers(force = false) {
             if (valuableCustomersLoaded && !force) {renderValuableCustomers(); return;}
             customersTableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:25px; color:var(--text-light);">Loading customers...</td></tr>`;
@@ -2830,16 +1649,13 @@
                 loadCategoryOptions();
                 return;
             }
-
             mainCategoriesList.innerHTML = `<p style="color:var(--text-light); font-size:13px; text-align:center; padding:20px;">Loading categories...</p>`;
             subCategoriesList.innerHTML = `<p style="color:var(--text-light); font-size:13px; text-align:center; padding:20px;">Loading sub-categories...</p>`;
-
             try {
                 const {data, error} = await supabaseClient
                     .from('categories')
                     .select('*')
                     .order('name', {ascending: true});
-
                 if (error) throw error;
                 allCategories = data || [];
                 categoriesLoaded = true;
@@ -2857,10 +1673,8 @@
         function renderCategories() {
             const mainCats = allCategories.filter(c => c.is_main === true);
             const subCats = allCategories.filter(c => c.is_main === false);
-
             mainCount.textContent = `(${mainCats.length})`;
             subCount.textContent = `(${subCats.length})`;
-
             if (mainCats.length === 0) {
                 mainCategoriesList.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open"></i>No main categories yet.</div>`;
             } else {
@@ -2891,7 +1705,6 @@
                 });
                 mainCategoriesList.innerHTML = html;
             }
-
             if (subCats.length === 0) {
                 subCategoriesList.innerHTML = `<div class="empty-state"><i class="fas fa-sitemap"></i>No sub-categories yet.</div>`;
             } else {
@@ -2924,14 +1737,12 @@
                 });
                 subCategoriesList.innerHTML = html;
             }
-
             updateStats();
         }
 
         document.addEventListener('click', function (e) {
             const deleteBtn = e.target.closest('[data-category-delete]');
             if (deleteBtn) deleteCategory(deleteBtn.dataset.categoryDelete);
-
             const editBtn = e.target.closest('[data-category-edit]');
             if (editBtn) editCategory(editBtn.dataset.categoryEdit);
         });
@@ -2962,7 +1773,6 @@
             searchTimer = setTimeout(renderProducts, 150);
         });
 
-        // ===== PRODUCT MULTI-IMAGE UPLOAD =====
         imageUploadArea.addEventListener('click', function () {
             if (isUploading) return;
             if (uploadedImages.length >= MAX_IMAGES) {
@@ -2975,18 +1785,14 @@
         productImageFile.addEventListener('change', async function () {
             const files = Array.from(productImageFile.files || []);
             if (files.length === 0) return;
-
             const remainingSlots = MAX_IMAGES - uploadedImages.length;
             const filesToProcess = files.slice(0, remainingSlots);
-
             if (files.length > remainingSlots) {
                 showToast(`Only ${remainingSlots} more image(s) can be added. Extra files ignored.`, 'info');
             }
-
             for (const file of filesToProcess) {
                 await handleProductImageUpload(file);
             }
-
             productImageFile.value = '';
             updateImagePreview();
         });
@@ -3001,13 +1807,11 @@
                 showToast(`"${file.name}" exceeds 5MB.`, 'error');
                 return;
             }
-
             isUploading = true;
             submitBtn.disabled = true;
             imageUploadArea.classList.add('uploading');
             uploadStatus.className = 'upload-status';
             uploadStatus.textContent = `Uploading ${file.name}...`;
-
             try {
                 const publicUrl = await uploadToR2(file, 'products', (msg) => {
                     uploadStatus.className = 'upload-status';
@@ -3032,12 +1836,10 @@
 
         function updateImagePreview() {
             imageCounter.textContent = `${uploadedImages.length} / ${MAX_IMAGES} images`;
-
             if (uploadedImages.length === 0) {
                 imagePreviewGrid.innerHTML = '';
                 return;
             }
-
             imagePreviewGrid.innerHTML = uploadedImages.map((url, idx) => `
                 <div class="image-preview-item ${idx === 0 ? 'main-image' : ''}">
                     <img src="${escapeHtml(url)}" alt="Preview ${idx + 1}" onerror="this.src='images/placeholder.png'">
@@ -3048,7 +1850,6 @@
                     ${idx === 0 ? `<div class="main-label">MAIN</div>` : ''}
                 </div>
             `).join('');
-
             imagePreviewGrid.querySelectorAll('[data-remove-img]').forEach(btn => {
                 btn.addEventListener('click', function () {
                     const idx = parseInt(this.dataset.removeImg);
@@ -3056,7 +1857,6 @@
                     updateImagePreview();
                 });
             });
-
             imagePreviewGrid.querySelectorAll('[data-make-main]').forEach(btn => {
                 btn.addEventListener('click', function () {
                     const idx = parseInt(this.dataset.makeMain);
@@ -3068,7 +1868,6 @@
             });
         }
 
-        // ===== CARD IMAGE UPLOAD =====
         cardImageUploadArea.addEventListener('click', function () {
             if (isCardImageUploading) return;
             cardImageFile.click();
@@ -3077,7 +1876,6 @@
         cardImageFile.addEventListener('change', async function () {
             const file = cardImageFile.files[0];
             if (!file) return;
-
             const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
             if (!allowedTypes.includes(file.type)) {
                 showToast('Please select JPG, PNG, WEBP or GIF.', 'error');
@@ -3089,14 +1887,12 @@
                 cardImageFile.value = '';
                 return;
             }
-
             const reader = new FileReader();
             reader.onload = function (event) {
                 cardPreviewImg.src = event.target.result;
                 cardImagePreview.classList.add('show');
             };
             reader.readAsDataURL(file);
-
             await uploadCardImage(file);
         });
 
@@ -3104,7 +1900,6 @@
             isCardImageUploading = true;
             addCategoryBtn.disabled = true;
             cardImageUploadArea.classList.add('uploading');
-
             try {
                 const publicUrl = await uploadToR2(file, 'categories/card');
                 uploadedCardImageUrl = publicUrl;
@@ -3131,7 +1926,6 @@
             cardImagePreview.classList.remove('show');
         });
 
-        // ===== BANNER IMAGE UPLOAD =====
         bannerImageUploadArea.addEventListener('click', function () {
             if (isBannerImageUploading) return;
             bannerImageFile.click();
@@ -3140,7 +1934,6 @@
         bannerImageFile.addEventListener('change', async function () {
             const file = bannerImageFile.files[0];
             if (!file) return;
-
             const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
             if (!allowedTypes.includes(file.type)) {
                 showToast('Please select JPG, PNG, WEBP or GIF.', 'error');
@@ -3152,14 +1945,12 @@
                 bannerImageFile.value = '';
                 return;
             }
-
             const reader = new FileReader();
             reader.onload = function (event) {
                 bannerPreviewImg.src = event.target.result;
                 bannerImagePreview.classList.add('show');
             };
             reader.readAsDataURL(file);
-
             await uploadBannerImage(file);
         });
 
@@ -3167,7 +1958,6 @@
             isBannerImageUploading = true;
             addCategoryBtn.disabled = true;
             bannerImageUploadArea.classList.add('uploading');
-
             try {
                 const publicUrl = await uploadToR2(file, 'categories/banner');
                 uploadedBannerImageUrl = publicUrl;
@@ -3194,45 +1984,37 @@
             bannerImagePreview.classList.remove('show');
         });
 
-        // ===== ADD / UPDATE CATEGORY =====
         addCategoryForm.addEventListener('submit', handleAddCategory);
 
         async function handleAddCategory(e) {
             e.preventDefault();
-
             if (isCardImageUploading || isBannerImageUploading) {
                 showToast('Please wait until image upload finishes.', 'error');
                 return;
             }
-
             const name = newCategoryName.value.trim();
             const cardImage = categoryCardImageURL.value.trim() || uploadedCardImageUrl.trim();
             const bannerImage = categoryBannerImageURL.value.trim() || uploadedBannerImageUrl.trim();
             const parentId = newCategoryParent.value || null;
             const isMain = !parentId;
-
             if (!name) {
                 categoryMessage.textContent = 'Please enter a category name.';
                 categoryMessage.style.color = 'var(--danger-red)';
                 return;
             }
-
             const exists = allCategories.some(cat => {
                 const isSameName = cat.name.toLowerCase() === name.toLowerCase();
                 const isDifferentId = editingCategoryId ? String(cat.id) !== String(editingCategoryId) : true;
                 return isSameName && isDifferentId;
             });
-
             if (exists) {
                 categoryMessage.textContent = 'Category already exists!';
                 categoryMessage.style.color = 'var(--danger-red)';
                 return;
             }
-
             addCategoryBtn.disabled = true;
             addCategoryBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${editingCategoryId ? 'Updating...' : 'Saving...'}`;
             categoryMessage.textContent = '';
-
             try {
                 const categoryData = {
                     name: name,
@@ -3241,11 +2023,9 @@
                     is_main: isMain,
                     parent_id: parentId || null,
                 };
-
                 if (!editingCategoryId) {
                     categoryData.created_at = new Date().toISOString();
                 }
-
                 if (editingCategoryId) {
                     const {error} = await supabaseClient
                         .from('categories')
@@ -3260,13 +2040,11 @@
                     if (error) throw error;
                     showToast('Category added successfully!', 'success');
                 }
-
                 resetCategoryForm();
                 categoriesLoaded = false;
                 await loadCategories(true);
                 loadCategoryOptions();
                 updateStats();
-
             } catch (error) {
                 console.error('Save category error:', error);
                 categoryMessage.textContent = error?.message || 'Failed to save category.';
@@ -3281,15 +2059,12 @@
         function editCategory(id) {
             const category = allCategories.find(item => String(item.id) === String(id));
             if (!category) {showToast('Category not found.', 'error'); return;}
-
             editingCategoryId = id;
             editCategoryId.style.display = 'block';
             editCategoryIdText.textContent = `Editing: ${category.name}`;
             categoryFormTitle.textContent = 'Edit Category';
-
             newCategoryName.value = category.name || '';
             newCategoryParent.value = category.parent_id || '';
-
             uploadedCardImageUrl = category.image || '';
             categoryCardImageURL.value = category.image || '';
             if (category.image && category.image !== 'placeholder.png') {
@@ -3299,7 +2074,6 @@
                 cardPreviewImg.src = '';
                 cardImagePreview.classList.remove('show');
             }
-
             uploadedBannerImageUrl = category.banner_image || '';
             categoryBannerImageURL.value = category.banner_image || '';
             if (category.banner_image && category.banner_image !== 'placeholder.png') {
@@ -3309,7 +2083,6 @@
                 bannerPreviewImg.src = '';
                 bannerImagePreview.classList.remove('show');
             }
-
             addCategoryBtn.innerHTML = `<i class="fas fa-save"></i> Update Category`;
             switchTab('add-category');
             showToast('Editing category.', 'info');
@@ -3318,16 +2091,12 @@
         async function deleteCategory(id) {
             const category = allCategories.find(item => String(item.id) === String(id));
             if (!category) return;
-
             const relatedProducts = allProducts.filter(p => p.category === category.name);
             const relatedSubCats = allCategories.filter(c => String(c.parent_id) === String(id));
-
             let message = `Delete category "${category.name}"?`;
             if (relatedSubCats.length > 0) message += `\n\nThis category has ${relatedSubCats.length} sub-categories. They will also be deleted.`;
             if (relatedProducts.length > 0) message += `\n\nThis category has ${relatedProducts.length} product(s). They will also be deleted.`;
-
             if (!confirm(message)) return;
-
             try {
                 for (const sub of relatedSubCats) {
                     await supabaseClient.from('categories').delete().eq('id', sub.id);
@@ -3337,7 +2106,6 @@
                 }
                 const {error} = await supabaseClient.from('categories').delete().eq('id', id);
                 if (error) throw error;
-
                 showToast('Category deleted successfully.', 'success');
                 productsLoaded = false;
                 categoriesLoaded = false;
@@ -3371,18 +2139,12 @@
             loadCategoryOptions();
         }
 
-        // =========================================================
-        // ===== ADD / UPDATE PRODUCT =====
-        // =========================================================
         addProductForm.addEventListener('submit', handleAddProduct);
 
         async function handleAddProduct(e) {
             e.preventDefault();
-
             if (isUploading) {showToast('Please wait until image upload finishes.', 'error'); return;}
-
             let savedProductId = null;
-
             const name = document.getElementById('productName').value.trim();
             const modelNumber = document.getElementById('productModelNumber').value.trim() || null;
             const capacity = document.getElementById('productCapacity').value.trim() || null;
@@ -3396,12 +2158,10 @@
             const price = priceValue ? Number(priceValue) : 0;
             const originalPriceValue = productOriginalPrice.value.trim();
             const originalPrice = originalPriceValue ? Number(originalPriceValue) : null;
-            const discount = Number(productDiscount.value) || 0;
             const badge = document.getElementById('productBadge').value.trim() || null;
             const videoUrl = document.getElementById('productVideoUrl').value.trim() || null;
             const desc = productDesc.value.trim();
 
-            // ✅ Collect Features
             const features = [
                 document.getElementById('productFeature1').value.trim(),
                 document.getElementById('productFeature2').value.trim(),
@@ -3419,7 +2179,10 @@
                 }
             }
 
-            
+            // Info toast if original <= selling (no discount will show)
+            if (originalPrice !== null && price > 0 && originalPrice <= price) {
+                showToast('⚠️ Original price selling price se bara hona chahiye — warna discount show nahi hoga.', 'info');
+            }
 
             if (slug && !isSlugUnique(slug, editingProductId)) {
                 showToast('Slug already in use by another product. Try a different one.', 'error');
@@ -3438,7 +2201,6 @@
                     category,
                     price: stockStatus === 'ask-price' ? 0 : price,
                     original_price: originalPrice,
-                    discount,
                     description: desc,
                     image: uploadedImages[0] || '',
                     images: uploadedImages,
@@ -3485,7 +2247,6 @@
                 await Promise.all([loadProducts(true), loadCategories(true)]);
                 loadCategoryOptions();
                 switchTab('products');
-
             } catch (error) {
                 console.error('Save product error:', error);
                 showToast(error?.message || 'Failed to save product.', 'error');
@@ -3498,12 +2259,10 @@
         function editProduct(id) {
             const product = allProducts.find(item => String(item.id) === String(id));
             if (!product) {showToast('Product not found.', 'error'); return;}
-
             editingProductId = id;
             editProductId.style.display = 'block';
             editProductIdText.textContent = `Editing: ${product.name || 'Product'}`;
             productFormTitle.textContent = 'Edit Product';
-
             document.getElementById('productName').value = product.name || '';
             document.getElementById('productModelNumber').value = product.model_number || '';
             document.getElementById('productCapacity').value = product.capacity || '';
@@ -3520,12 +2279,10 @@
             productStock.value = product.stock_status || 'in-stock';
             productPrice.value = product.price ?? '';
             productOriginalPrice.value = product.original_price ?? '';
-            productDiscount.value = product.discount ?? 0;
             document.getElementById('productBadge').value = product.badge || '';
             document.getElementById('productVideoUrl').value = product.video_url || '';
             productDesc.value = product.description || '';
 
-            // ✅ Load Features
             const featuresArray = Array.isArray(product.features) ? product.features : [];
             document.getElementById('productFeature1').value = featuresArray[0] || '';
             document.getElementById('productFeature2').value = featuresArray[1] || '';
@@ -3552,7 +2309,6 @@
             const product = allProducts.find(item => String(item.id) === String(id));
             if (!product) return;
             if (!confirm(`Delete "${product.name || 'this product'}"?`)) return;
-
             try {
                 const {error} = await supabaseClient.from('products').delete().eq('id', id);
                 if (error) throw error;
@@ -3584,7 +2340,6 @@
             loadCategoryOptions();
             updatePriceFieldState();
             updateDescriptionPreview();
-
             productSlug.value = '';
             slugManuallyEdited = false;
             if (slugPreview) {
